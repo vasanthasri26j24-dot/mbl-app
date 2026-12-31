@@ -2,10 +2,91 @@ import 'package:material_ui/material_ui.dart';
 
 import '../widgets/med_ready_logo.dart';
 
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key, required this.onCalculate});
 
   final VoidCallback onCalculate;
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  String _contactName = 'Dr. Sarah Jenkins';
+  String _contactRelation = 'Primary Physician';
+  String _contactPhone = '+1 (555) 234-5678';
+
+  void _editEmergencyContact() {
+    final nameController = TextEditingController(text: _contactName);
+    final relationController = TextEditingController(text: _contactRelation);
+    final phoneController = TextEditingController(text: _contactPhone);
+    final formKey = GlobalKey<FormState>();
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Emergency Contact'),
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: nameController,
+                decoration: const InputDecoration(
+                  labelText: 'Contact Name',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: relationController,
+                decoration: const InputDecoration(
+                  labelText: 'Relationship',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: phoneController,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(
+                  labelText: 'Phone Number',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (formKey.currentState?.validate() ?? false) {
+                setState(() {
+                  _contactName = nameController.text.trim();
+                  _contactRelation = relationController.text.trim();
+                  _contactPhone = phoneController.text.trim();
+                });
+                Navigator.of(dialogContext).pop();
+              }
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    ).then((_) {
+      nameController.dispose();
+      relationController.dispose();
+      phoneController.dispose();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +137,7 @@ class DashboardScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 FilledButton.icon(
-                  onPressed: onCalculate,
+                  onPressed: widget.onCalculate,
                   style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: colors.primary),
                   icon: const Icon(Icons.calculate_outlined),
                   label: const Text('Quick Assessment'),
@@ -102,6 +183,41 @@ class DashboardScreen extends StatelessWidget {
             title: 'Omega-3',
             subtitle: '1 capsule • With lunch',
             time: '1:00 PM',
+          ),
+          const SizedBox(height: 20),
+          Text(
+            'Emergency Contact',
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 10),
+          Card(
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: colors.errorContainer,
+                child: Icon(Icons.emergency_outlined, color: colors.onErrorContainer),
+              ),
+              title: Text(_contactName, style: const TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: Text('$_contactRelation • $_contactPhone'),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.edit_outlined),
+                    tooltip: 'Edit Contact',
+                    onPressed: _editEmergencyContact,
+                  ),
+                  IconButton(
+                    icon: Icon(Icons.call_outlined, color: colors.error),
+                    tooltip: 'Call Contact',
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Calling $_contactName ($_contactPhone)...')),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),
