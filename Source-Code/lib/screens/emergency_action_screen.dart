@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'emergency_summary_screen.dart';
+
 class EmergencyActionScreen extends StatelessWidget {
   const EmergencyActionScreen({super.key});
 
@@ -70,6 +72,17 @@ class EmergencyActionScreen extends StatelessWidget {
                     subtitle: Text(step['detail']!),
                   ),
                 ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            FilledButton.tonalIcon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const EmergencySummaryScreen()),
+              ),
+              icon: const Icon(Icons.medical_information_outlined),
+              label: const Text('View Emergency Medical Summary'),
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 14),
               ),
             ),
           ],
