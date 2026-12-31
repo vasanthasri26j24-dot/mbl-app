@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/med_ready_logo.dart';
+
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key, required this.onGetStarted});
 
@@ -18,20 +20,8 @@ class WelcomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Spacer(),
-              Center(
-                child: Container(
-                  width: 96,
-                  height: 96,
-                  decoration: BoxDecoration(
-                    color: colors.primaryContainer,
-                    borderRadius: BorderRadius.circular(28),
-                  ),
-                  child: Icon(
-                    Icons.medical_services_rounded,
-                    size: 48,
-                    color: colors.onPrimaryContainer,
-                  ),
-                ),
+              const Center(
+                child: MedReadyLogo(size: 100),
               ),
               const SizedBox(height: 24),
               Text(
