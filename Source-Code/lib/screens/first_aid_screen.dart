@@ -14,8 +14,29 @@ class _FirstAidGuide {
   final List<String> steps;
 }
 
-class FirstAidScreen extends StatelessWidget {
+class _ChecklistItem {
+  _ChecklistItem({required this.title, this.checked = false});
+
+  final String title;
+  bool checked;
+}
+
+class FirstAidScreen extends StatefulWidget {
   const FirstAidScreen({super.key});
+
+  @override
+  State<FirstAidScreen> createState() => _FirstAidScreenState();
+}
+
+class _FirstAidScreenState extends State<FirstAidScreen> {
+  final List<_ChecklistItem> _checklist = [
+    _ChecklistItem(title: 'First-aid kit & bandages', checked: true),
+    _ChecklistItem(title: '72-hour water & non-perishable food'),
+    _ChecklistItem(title: '7-day backup of essential medications', checked: true),
+    _ChecklistItem(title: 'Flashlight & spare batteries'),
+    _ChecklistItem(title: 'Written emergency contact list'),
+    _ChecklistItem(title: 'Copies of medical ID & insurance documents'),
+  ];
 
   static const List<_FirstAidGuide> _guides = [
     _FirstAidGuide(
@@ -181,6 +202,43 @@ class FirstAidScreen extends StatelessWidget {
             icon: Icons.home_outlined,
             title: 'Know Home Safety Locations',
             subtitle: 'Ensure everyone knows where fire extinguishers, exits, and utility shut-offs are.',
+          ),
+          const SizedBox(height: 20),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Emergency Checklist',
+                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              Text(
+                '${_checklist.where((c) => c.checked).length}/${_checklist.length} ready',
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: colors.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: Column(
+              children: _checklist
+                  .map(
+                    (item) => CheckboxListTile(
+                      value: item.checked,
+                      onChanged: (value) => setState(() => item.checked = value ?? false),
+                      title: Text(
+                        item.title,
+                        style: TextStyle(
+                          decoration: item.checked ? TextDecoration.lineThrough : null,
+                        ),
+                      ),
+                      controlAffinity: ListTileControlAffinity.leading,
+                    ),
+                  )
+                  .toList(),
+            ),
           ),
         ],
       ),
