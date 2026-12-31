@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'screens/dashboard_screen.dart';
 import 'screens/first_aid_screen.dart';
-import 'screens/history_screen.dart';
+import 'screens/hospital_info_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/medical_info_screen.dart';
 import 'screens/medication_list_screen.dart';
@@ -31,7 +31,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
       const MedicationListScreen(),
       const FirstAidScreen(),
       const MedicalInfoScreen(),
-      const HistoryScreen(),
+      const HospitalInfoScreen(),
     ];
 
     return MaterialApp(
@@ -65,7 +65,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
             NavigationDestination(icon: Icon(Icons.medication_outlined), selectedIcon: Icon(Icons.medication), label: 'Meds'),
             NavigationDestination(icon: Icon(Icons.medical_services_outlined), selectedIcon: Icon(Icons.medical_services), label: 'First Aid'),
             NavigationDestination(icon: Icon(Icons.medical_information_outlined), selectedIcon: Icon(Icons.medical_information), label: 'Medical'),
-            NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
+            NavigationDestination(icon: Icon(Icons.local_hospital_outlined), selectedIcon: Icon(Icons.local_hospital), label: 'Hospitals'),
           ],
         ),
       ),
