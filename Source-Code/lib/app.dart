@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'screens/calculator_screen.dart';
 import 'screens/dashboard_screen.dart';
-import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/medical_info_screen.dart';
+import 'screens/medication_list_screen.dart';
 import 'screens/register_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'theme/app_theme.dart';
@@ -27,11 +27,11 @@ class _RainWaterAppState extends State<RainWaterApp> {
   @override
   Widget build(BuildContext context) {
     final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
+      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 2)),
+      const MedicationListScreen(),
       const CalculatorScreen(),
-      const HistoryScreen(),
       const MedicalInfoScreen(),
-      const GuideScreen(),
+      const HistoryScreen(),
     ];
 
     return MaterialApp(
@@ -62,10 +62,10 @@ class _RainWaterAppState extends State<RainWaterApp> {
           onDestinationSelected: (index) => setState(() => _selectedIndex = index),
           destinations: const [
             NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
+            NavigationDestination(icon: Icon(Icons.medication_outlined), selectedIcon: Icon(Icons.medication), label: 'Meds'),
             NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
-            NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
             NavigationDestination(icon: Icon(Icons.medical_information_outlined), selectedIcon: Icon(Icons.medical_information), label: 'Medical'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
+            NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
           ],
         ),
       ),
