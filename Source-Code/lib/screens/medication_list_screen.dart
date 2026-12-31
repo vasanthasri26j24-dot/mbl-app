@@ -5,6 +5,7 @@ class _MedicationItem {
     required this.name,
     required this.dosage,
     required this.schedule,
+    this.usage = '',
     this.notes = '',
     this.takenToday = false,
   });
@@ -12,6 +13,7 @@ class _MedicationItem {
   final String name;
   String dosage;
   String schedule;
+  String usage;
   String notes;
   bool takenToday;
 }
@@ -29,17 +31,20 @@ class _MedicationListScreenState extends State<MedicationListScreen> {
       name: 'Vitamin D3',
       dosage: '1000 IU',
       schedule: 'Daily • 8:30 AM (After breakfast)',
+      usage: 'Bone & immune health',
       takenToday: true,
     ),
     _MedicationItem(
       name: 'Omega-3',
       dosage: '500 mg',
       schedule: 'Daily • 1:00 PM (With lunch)',
+      usage: 'Heart & brain support',
     ),
     _MedicationItem(
       name: 'Magnesium Glycinate',
       dosage: '200 mg',
       schedule: 'Daily • 9:00 PM (Before sleep)',
+      usage: 'Sleep & muscle recovery',
     ),
   ];
 
@@ -47,6 +52,7 @@ class _MedicationListScreenState extends State<MedicationListScreen> {
     final nameController = TextEditingController();
     final dosageController = TextEditingController();
     final scheduleController = TextEditingController();
+    final usageController = TextEditingController();
     final notesController = TextEditingController();
     final formKey = GlobalKey<FormState>();
     String selectedUnit = 'mg';
@@ -114,6 +120,14 @@ class _MedicationListScreenState extends State<MedicationListScreen> {
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
+                    controller: usageController,
+                    decoration: const InputDecoration(
+                      labelText: 'Usage / Purpose (e.g. Pain relief)',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
                     controller: notesController,
                     decoration: const InputDecoration(
                       labelText: 'Dosage Instructions (optional)',
@@ -138,6 +152,7 @@ class _MedicationListScreenState extends State<MedicationListScreen> {
                         name: nameController.text.trim(),
                         dosage: '${dosageController.text.trim()} $selectedUnit',
                         schedule: scheduleController.text.trim(),
+                        usage: usageController.text.trim(),
                         notes: notesController.text.trim(),
                       ),
                     );
@@ -154,6 +169,7 @@ class _MedicationListScreenState extends State<MedicationListScreen> {
       nameController.dispose();
       dosageController.dispose();
       scheduleController.dispose();
+      usageController.dispose();
       notesController.dispose();
     });
   }
@@ -161,6 +177,7 @@ class _MedicationListScreenState extends State<MedicationListScreen> {
   void _showEditDosageDialog(_MedicationItem med) {
     final dosageController = TextEditingController(text: med.dosage);
     final scheduleController = TextEditingController(text: med.schedule);
+    final usageController = TextEditingController(text: med.usage);
     final notesController = TextEditingController(text: med.notes);
     final formKey = GlobalKey<FormState>();
 
@@ -170,35 +187,45 @@ class _MedicationListScreenState extends State<MedicationListScreen> {
         title: Text('Dosage • ${med.name}'),
         content: Form(
           key: formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                controller: dosageController,
-                decoration: const InputDecoration(
-                  labelText: 'Dosage (e.g. 500 mg)',
-                  border: OutlineInputBorder(),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  controller: dosageController,
+                  decoration: const InputDecoration(
+                    labelText: 'Dosage (e.g. 500 mg)',
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
                 ),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: scheduleController,
-                decoration: const InputDecoration(
-                  labelText: 'Schedule',
-                  border: OutlineInputBorder(),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: scheduleController,
+                  decoration: const InputDecoration(
+                    labelText: 'Schedule',
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
                 ),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: notesController,
-                decoration: const InputDecoration(
-                  labelText: 'Dosage Instructions',
-                  border: OutlineInputBorder(),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: usageController,
+                  decoration: const InputDecoration(
+                    labelText: 'Usage / Purpose',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: notesController,
+                  decoration: const InputDecoration(
+                    labelText: 'Dosage Instructions',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         actions: [
@@ -212,6 +239,7 @@ class _MedicationListScreenState extends State<MedicationListScreen> {
                 setState(() {
                   med.dosage = dosageController.text.trim();
                   med.schedule = scheduleController.text.trim();
+                  med.usage = usageController.text.trim();
                   med.notes = notesController.text.trim();
                 });
                 Navigator.of(dialogContext).pop();
@@ -224,6 +252,7 @@ class _MedicationListScreenState extends State<MedicationListScreen> {
     ).then((_) {
       dosageController.dispose();
       scheduleController.dispose();
+      usageController.dispose();
       notesController.dispose();
     });
   }
@@ -296,7 +325,11 @@ class _MedicationListScreenState extends State<MedicationListScreen> {
                       ),
                     ),
                     subtitle: Text(
-                      med.notes.isNotEmpty ? '${med.schedule}\n${med.notes}' : med.schedule,
+                      [
+                        if (med.usage.isNotEmpty) 'Usage: ${med.usage}',
+                        med.schedule,
+                        if (med.notes.isNotEmpty) med.notes,
+                      ].join('\n'),
                     ),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
