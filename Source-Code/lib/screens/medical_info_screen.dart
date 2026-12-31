@@ -60,16 +60,16 @@ class _MedicalInfoScreenState extends State<MedicalInfoScreen> {
     _MedicalDocument(name: 'Vaccination Record.pdf', category: 'Immunization', addedDate: 'Jan 2026'),
   ];
 
-  void _showAddDocumentDialog() {
+  void _showAddDocumentDialog({String initialCategory = 'Lab Report', String dialogTitle = 'Add Medical Document'}) {
     final nameController = TextEditingController();
     final formKey = GlobalKey<FormState>();
-    String selectedCategory = 'Lab Report';
+    String selectedCategory = initialCategory;
 
     showDialog<void>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          title: const Text('Add Medical Document'),
+          title: Text(dialogTitle),
           content: Form(
             key: formKey,
             child: Column(
@@ -119,6 +119,9 @@ class _MedicalInfoScreenState extends State<MedicalInfoScreen> {
                     );
                   });
                   Navigator.of(dialogContext).pop();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('$selectedCategory "${nameController.text.trim()}" uploaded')),
+                  );
                 }
               },
               child: const Text('Save'),
@@ -438,9 +441,12 @@ class _MedicalInfoScreenState extends State<MedicalInfoScreen> {
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 TextButton.icon(
-                  onPressed: _showAddDocumentDialog,
+                  onPressed: () => _showAddDocumentDialog(
+                    initialCategory: 'Prescription',
+                    dialogTitle: 'Upload Prescription',
+                  ),
                   icon: const Icon(Icons.upload_file_outlined, size: 18),
-                  label: const Text('Add'),
+                  label: const Text('Upload Rx'),
                 ),
               ],
             ),
