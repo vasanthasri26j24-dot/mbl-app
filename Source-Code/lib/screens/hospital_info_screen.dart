@@ -169,6 +169,34 @@ class _HospitalInfoScreenState extends State<HospitalInfoScreen> {
             ],
           ),
           const SizedBox(height: 18),
+          Text(
+            'Emergency Helpline Numbers',
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 10),
+          const _HelplineTile(
+            title: 'Emergency Services',
+            subtitle: 'Police • Fire • Ambulance',
+            number: '911',
+          ),
+          const SizedBox(height: 8),
+          const _HelplineTile(
+            title: 'Poison Control',
+            subtitle: '24/7 Toxicology Helpline',
+            number: '1-800-222-1222',
+          ),
+          const SizedBox(height: 8),
+          const _HelplineTile(
+            title: 'Crisis & Mental Health',
+            subtitle: '24/7 Support & Counseling',
+            number: '988',
+          ),
+          const SizedBox(height: 20),
+          Text(
+            'Care Centers',
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 10),
           ..._hospitals.map(
             (hospital) => Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -254,6 +282,43 @@ class _HospitalInfoScreenState extends State<HospitalInfoScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _HelplineTile extends StatelessWidget {
+  const _HelplineTile({
+    required this.title,
+    required this.subtitle,
+    required this.number,
+  });
+
+  final String title;
+  final String subtitle;
+  final String number;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Card(
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: colors.errorContainer,
+          child: Icon(Icons.phone_in_talk_outlined, color: colors.onErrorContainer),
+        ),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+        subtitle: Text('$subtitle • $number'),
+        trailing: FilledButton.tonal(
+          onPressed: () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Dialing $title ($number)...')),
+            );
+          },
+          child: const Text('Call'),
+        ),
       ),
     );
   }
