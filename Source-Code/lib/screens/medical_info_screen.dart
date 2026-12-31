@@ -35,6 +35,9 @@ class _MedicalInfoScreenState extends State<MedicalInfoScreen> {
   final _formKey = GlobalKey<FormState>();
   bool _isEditing = false;
 
+  final _searchController = TextEditingController();
+  String _searchQuery = '';
+
   final _bloodTypeController = TextEditingController(text: 'O+');
   final _allergiesController = TextEditingController(text: 'Penicillin, Peanuts');
   final _conditionsController = TextEditingController(text: 'Mild Asthma');
@@ -284,6 +287,7 @@ class _MedicalInfoScreenState extends State<MedicalInfoScreen> {
 
   @override
   void dispose() {
+    _searchController.dispose();
     _bloodTypeController.dispose();
     _allergiesController.dispose();
     _conditionsController.dispose();
@@ -365,7 +369,27 @@ class _MedicalInfoScreenState extends State<MedicalInfoScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 14),
+            TextField(
+              controller: _searchController,
+              onChanged: (value) => setState(() => _searchQuery = value.trim().toLowerCase()),
+              decoration: InputDecoration(
+                hintText: 'Search medical info, history, or documents...',
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _searchQuery.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear_rounded),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _searchQuery = '');
+                        },
+                      )
+                    : null,
+                border: const OutlineInputBorder(),
+                isDense: true,
+              ),
+            ),
+            const SizedBox(height: 16),
             _MedicalFieldCard(
               icon: Icons.bloodtype_outlined,
               label: 'Blood Type',
@@ -543,7 +567,15 @@ class _MedicalInfoScreenState extends State<MedicalInfoScreen> {
               ],
             ),
             const SizedBox(height: 8),
-            ..._history.map(
+            ..._history
+                .where(
+                  (entry) =>
+                      _searchQuery.isEmpty ||
+                      entry.title.toLowerCase().contains(_searchQuery) ||
+                      entry.notes.toLowerCase().contains(_searchQuery) ||
+                      entry.date.toLowerCase().contains(_searchQuery),
+                )
+                .map(
               (entry) => Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Card(
@@ -579,6 +611,11 @@ class _MedicalInfoScreenState extends State<MedicalInfoScreen> {
             const SizedBox(height: 8),
             ...List.generate(_documents.length, (index) {
               final doc = _documents[index];
+              if (_searchQuery.isNotEmpty &&
+                  !doc.name.toLowerCase().contains(_searchQuery) &&
+                  !doc.category.toLowerCase().contains(_searchQuery)) {
+                return const SizedBox.shrink();
+              }
               return Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Card(
