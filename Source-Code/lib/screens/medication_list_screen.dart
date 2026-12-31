@@ -8,6 +8,8 @@ class _MedicationItem {
     this.usage = '',
     this.notes = '',
     this.takenToday = false,
+    this.reminderEnabled = false,
+    this.reminderTime = '8:30 AM',
   });
 
   final String name;
@@ -16,6 +18,8 @@ class _MedicationItem {
   String usage;
   String notes;
   bool takenToday;
+  bool reminderEnabled;
+  String reminderTime;
 }
 
 class MedicationListScreen extends StatefulWidget {
@@ -257,6 +261,23 @@ class _MedicationListScreenState extends State<MedicationListScreen> {
     });
   }
 
+  Future<void> _setReminder(_MedicationItem med) async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+    if (picked != null && mounted) {
+      final formatted = picked.format(context);
+      setState(() {
+        med.reminderEnabled = true;
+        med.reminderTime = formatted;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Reminder set for ${med.name} at $formatted')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -328,12 +349,21 @@ class _MedicationListScreenState extends State<MedicationListScreen> {
                       [
                         if (med.usage.isNotEmpty) 'Usage: ${med.usage}',
                         med.schedule,
+                        if (med.reminderEnabled) 'Reminder: ${med.reminderTime}',
                         if (med.notes.isNotEmpty) med.notes,
                       ].join('\n'),
                     ),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        IconButton(
+                          icon: Icon(
+                            med.reminderEnabled ? Icons.alarm_on_rounded : Icons.alarm_add_outlined,
+                            color: med.reminderEnabled ? colors.primary : null,
+                          ),
+                          tooltip: 'Set Reminder',
+                          onPressed: () => _setReminder(med),
+                        ),
                         IconButton(
                           icon: const Icon(Icons.edit_outlined),
                           tooltip: 'Edit Dosage',
