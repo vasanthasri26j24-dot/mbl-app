@@ -1,5 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
+class _MedicalHistoryEntry {
+  _MedicalHistoryEntry({
+    required this.title,
+    required this.date,
+    required this.notes,
+  });
+
+  final String title;
+  final String date;
+  final String notes;
+}
+
 class MedicalInfoScreen extends StatefulWidget {
   const MedicalInfoScreen({super.key});
 
@@ -16,6 +28,94 @@ class _MedicalInfoScreenState extends State<MedicalInfoScreen> {
   final _conditionsController = TextEditingController(text: 'Mild Asthma');
   final _medicationsController = TextEditingController(text: 'Vitamin D3, Omega-3');
   final _physicianController = TextEditingController(text: 'Dr. Sarah Jenkins');
+
+  final List<_MedicalHistoryEntry> _history = [
+    _MedicalHistoryEntry(
+      title: 'Annual Health Checkup',
+      date: 'Oct 2026',
+      notes: 'Normal blood pressure and lab results.',
+    ),
+    _MedicalHistoryEntry(
+      title: 'Appendectomy',
+      date: 'Mar 2021',
+      notes: 'Routine procedure, full recovery.',
+    ),
+  ];
+
+  void _showAddHistoryDialog() {
+    final titleController = TextEditingController();
+    final dateController = TextEditingController();
+    final notesController = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Add Medical History'),
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: titleController,
+                decoration: const InputDecoration(
+                  labelText: 'Event / Procedure',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: dateController,
+                decoration: const InputDecoration(
+                  labelText: 'Date (e.g. Oct 2026)',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: notesController,
+                decoration: const InputDecoration(
+                  labelText: 'Notes',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (formKey.currentState?.validate() ?? false) {
+                setState(() {
+                  _history.insert(
+                    0,
+                    _MedicalHistoryEntry(
+                      title: titleController.text.trim(),
+                      date: dateController.text.trim(),
+                      notes: notesController.text.trim(),
+                    ),
+                  );
+                });
+                Navigator.of(dialogContext).pop();
+              }
+            },
+            child: const Text('Add'),
+          ),
+        ],
+      ),
+    ).then((_) {
+      titleController.dispose();
+      dateController.dispose();
+      notesController.dispose();
+    });
+  }
 
   @override
   void dispose() {
@@ -210,6 +310,37 @@ class _MedicalInfoScreenState extends State<MedicalInfoScreen> {
               controller: _physicianController,
               isEditing: _isEditing,
               iconColor: colors.primary,
+            ),
+            const SizedBox(height: 20),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Medical History',
+                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                TextButton.icon(
+                  onPressed: _showAddHistoryDialog,
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: const Text('Add'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            ..._history.map(
+              (entry) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Card(
+                  child: ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: colors.secondaryContainer,
+                      child: Icon(Icons.history_edu_outlined, color: colors.onSecondaryContainer),
+                    ),
+                    title: Text(entry.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text(entry.notes.isNotEmpty ? '${entry.date} • ${entry.notes}' : entry.date),
+                  ),
+                ),
+              ),
             ),
           ],
         ),
