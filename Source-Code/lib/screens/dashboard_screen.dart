@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../widgets/med_ready_logo.dart';
+import 'profile_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({super.key, required this.onCalculate});
+  const DashboardScreen({super.key, required this.onCalculate, this.onSignOut});
 
   final VoidCallback onCalculate;
+  final VoidCallback? onSignOut;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -113,6 +115,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
                   ),
                 ],
+              ),
+              const Spacer(),
+              IconButton(
+                icon: const Icon(Icons.account_circle_outlined, size: 28),
+                tooltip: 'Profile',
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ProfileScreen(onSignOut: widget.onSignOut),
+                  ),
+                ),
               ),
             ],
           ),
