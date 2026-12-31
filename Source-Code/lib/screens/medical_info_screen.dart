@@ -144,6 +144,50 @@ class _MedicalInfoScreenState extends State<MedicalInfoScreen> {
               iconColor: colors.tertiary,
             ),
             const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.medication_liquid_outlined, color: colors.error, size: 20),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Medicine Allergy Information',
+                          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: _allergiesController.text
+                          .split(',')
+                          .map((e) => e.trim())
+                          .where((e) => e.isNotEmpty)
+                          .map(
+                            (allergy) => Chip(
+                              avatar: Icon(Icons.block_rounded, size: 16, color: colors.error),
+                              label: Text(allergy),
+                              backgroundColor: colors.errorContainer.withValues(alpha: 0.45),
+                              side: BorderSide.none,
+                            ),
+                          )
+                          .toList(),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Alert: Avoid medications containing these substances. Inform your healthcare provider before any treatment.',
+                      style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
             _MedicalFieldCard(
               icon: Icons.medical_information_outlined,
               label: 'Medical Conditions',
