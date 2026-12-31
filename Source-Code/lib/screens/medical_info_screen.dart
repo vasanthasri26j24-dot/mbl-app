@@ -598,6 +598,15 @@ class _MedicalInfoScreenState extends State<MedicalInfoScreen> {
                 ),
               );
             }),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: _toggleEdit,
+              icon: Icon(_isEditing ? Icons.save_outlined : Icons.edit_outlined),
+              label: Text(_isEditing ? 'Save Medical Information' : 'Update Medical Information'),
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+              ),
+            ),
           ],
         ),
       ),
