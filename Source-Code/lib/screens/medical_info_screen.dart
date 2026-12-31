@@ -40,10 +40,36 @@ class _MedicalInfoScreenState extends State<MedicalInfoScreen> {
     }
   }
 
+  Map<String, String> _bloodGroupInfo(String bloodType) {
+    final normalized = bloodType.trim().toUpperCase();
+    const compatibility = <String, Map<String, String>>{
+      'O-': {'donate': 'All blood types', 'receive': 'O-'},
+      'O+': {'donate': 'O+, A+, B+, AB+', 'receive': 'O+, O-'},
+      'A-': {'donate': 'A-, A+, AB-, AB+', 'receive': 'A-, O-'},
+      'A+': {'donate': 'A+, AB+', 'receive': 'A+, A-, O+, O-'},
+      'B-': {'donate': 'B-, B+, AB-, AB+', 'receive': 'B-, O-'},
+      'B+': {'donate': 'B+, AB+', 'receive': 'B+, B-, O+, O-'},
+      'AB-': {'donate': 'AB-, AB+', 'receive': 'AB-, A-, B-, O-'},
+      'AB+': {'donate': 'AB+', 'receive': 'All blood types'},
+    };
+    final info = compatibility[normalized];
+    final rh = normalized.endsWith('+')
+        ? 'Positive (+)'
+        : normalized.endsWith('-')
+            ? 'Negative (-)'
+            : 'Unknown';
+    return {
+      'rh': rh,
+      'donate': info?['donate'] ?? 'Consult physician',
+      'receive': info?['receive'] ?? 'Consult physician',
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final bloodInfo = _bloodGroupInfo(_bloodTypeController.text);
 
     return SafeArea(
       child: Form(
@@ -81,6 +107,33 @@ class _MedicalInfoScreenState extends State<MedicalInfoScreen> {
               controller: _bloodTypeController,
               isEditing: _isEditing,
               iconColor: colors.error,
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.water_drop_outlined, color: colors.error, size: 20),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Blood Group Information',
+                          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    _InfoRow(label: 'Rh Factor', value: bloodInfo['rh']!),
+                    const SizedBox(height: 6),
+                    _InfoRow(label: 'Can Donate To', value: bloodInfo['donate']!),
+                    const SizedBox(height: 6),
+                    _InfoRow(label: 'Can Receive From', value: bloodInfo['receive']!),
+                  ],
+                ),
+              ),
             ),
             const SizedBox(height: 12),
             _MedicalFieldCard(
@@ -121,6 +174,31 @@ class _MedicalInfoScreenState extends State<MedicalInfoScreen> {
   }
 }
 
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        ),
+        Text(
+          value,
+          style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+        ),
+      ],
+    );
+  }
+}
+
 class _MedicalFieldCard extends StatelessWidget {
   const _MedicalFieldCard({
     required this.icon,
@@ -136,10 +214,36 @@ class _MedicalFieldCard extends StatelessWidget {
   final bool isEditing;
   final Color iconColor;
 
+  Map<String, String> _bloodGroupInfo(String bloodType) {
+    final normalized = bloodType.trim().toUpperCase();
+    const compatibility = <String, Map<String, String>>{
+      'O-': {'donate': 'All blood types', 'receive': 'O-'},
+      'O+': {'donate': 'O+, A+, B+, AB+', 'receive': 'O+, O-'},
+      'A-': {'donate': 'A-, A+, AB-, AB+', 'receive': 'A-, O-'},
+      'A+': {'donate': 'A+, AB+', 'receive': 'A+, A-, O+, O-'},
+      'B-': {'donate': 'B-, B+, AB-, AB+', 'receive': 'B-, O-'},
+      'B+': {'donate': 'B+, AB+', 'receive': 'B+, B-, O+, O-'},
+      'AB-': {'donate': 'AB-, AB+', 'receive': 'AB-, A-, B-, O-'},
+      'AB+': {'donate': 'AB+', 'receive': 'All blood types'},
+    };
+    final info = compatibility[normalized];
+    final rh = normalized.endsWith('+')
+        ? 'Positive (+)'
+        : normalized.endsWith('-')
+            ? 'Negative (-)'
+            : 'Unknown';
+    return {
+      'rh': rh,
+      'donate': info?['donate'] ?? 'Consult physician',
+      'receive': info?['receive'] ?? 'Consult physician',
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final bloodInfo = _bloodGroupInfo(_bloodTypeController.text);
 
     return Card(
       child: Padding(
