@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/calculator_screen.dart';
 import 'screens/dashboard_screen.dart';
+import 'screens/first_aid_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/medical_info_screen.dart';
@@ -29,7 +29,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
     final destinations = <Widget>[
       DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 2)),
       const MedicationListScreen(),
-      const CalculatorScreen(),
+      const FirstAidScreen(),
       const MedicalInfoScreen(),
       const HistoryScreen(),
     ];
@@ -63,7 +63,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
           destinations: const [
             NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
             NavigationDestination(icon: Icon(Icons.medication_outlined), selectedIcon: Icon(Icons.medication), label: 'Meds'),
-            NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
+            NavigationDestination(icon: Icon(Icons.medical_services_outlined), selectedIcon: Icon(Icons.medical_services), label: 'First Aid'),
             NavigationDestination(icon: Icon(Icons.medical_information_outlined), selectedIcon: Icon(Icons.medical_information), label: 'Medical'),
             NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
           ],
