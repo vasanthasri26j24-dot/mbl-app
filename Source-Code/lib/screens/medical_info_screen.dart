@@ -1,5 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
+class _MedicalDocument {
+  _MedicalDocument({
+    required this.name,
+    required this.category,
+    required this.addedDate,
+  });
+
+  final String name;
+  final String category;
+  final String addedDate;
+}
+
 class _MedicalHistoryEntry {
   _MedicalHistoryEntry({
     required this.title,
@@ -41,6 +53,81 @@ class _MedicalInfoScreenState extends State<MedicalInfoScreen> {
       notes: 'Routine procedure, full recovery.',
     ),
   ];
+
+  final List<_MedicalDocument> _documents = [
+    _MedicalDocument(name: 'Health Insurance Card.pdf', category: 'Insurance', addedDate: 'Oct 2026'),
+    _MedicalDocument(name: 'Blood Panel Lab Report.pdf', category: 'Lab Report', addedDate: 'Sep 2026'),
+    _MedicalDocument(name: 'Vaccination Record.pdf', category: 'Immunization', addedDate: 'Jan 2026'),
+  ];
+
+  void _showAddDocumentDialog() {
+    final nameController = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+    String selectedCategory = 'Lab Report';
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Add Medical Document'),
+          content: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  controller: nameController,
+                  decoration: const InputDecoration(
+                    labelText: 'Document Name (e.g. Prescription.pdf)',
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  value: selectedCategory,
+                  decoration: const InputDecoration(
+                    labelText: 'Category',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: const ['Lab Report', 'Prescription', 'Insurance', 'Immunization', 'Other']
+                      .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                      .toList(),
+                  onChanged: (v) {
+                    if (v != null) setDialogState(() => selectedCategory = v);
+                  },
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (formKey.currentState?.validate() ?? false) {
+                  setState(() {
+                    _documents.insert(
+                      0,
+                      _MedicalDocument(
+                        name: nameController.text.trim(),
+                        category: selectedCategory,
+                        addedDate: 'Just now',
+                      ),
+                    );
+                  });
+                  Navigator.of(dialogContext).pop();
+                }
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      ),
+    ).then((_) => nameController.dispose());
+  }
 
   void _showAddHistoryDialog() {
     final titleController = TextEditingController();
@@ -342,6 +429,43 @@ class _MedicalInfoScreenState extends State<MedicalInfoScreen> {
                 ),
               ),
             ),
+            const SizedBox(height: 20),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Medical Documents',
+                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                TextButton.icon(
+                  onPressed: _showAddDocumentDialog,
+                  icon: const Icon(Icons.upload_file_outlined, size: 18),
+                  label: const Text('Add'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            ...List.generate(_documents.length, (index) {
+              final doc = _documents[index];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Card(
+                  child: ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: colors.primaryContainer,
+                      child: Icon(Icons.description_outlined, color: colors.onPrimaryContainer),
+                    ),
+                    title: Text(doc.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text('${doc.category} • ${doc.addedDate}'),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete_outline),
+                      tooltip: 'Remove Document',
+                      onPressed: () => setState(() => _documents.removeAt(index)),
+                    ),
+                  ),
+                ),
+              );
+            }),
           ],
         ),
       ),
