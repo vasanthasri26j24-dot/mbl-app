@@ -40,6 +40,81 @@ class _MedicalInfoScreenState extends State<MedicalInfoScreen> {
   final _conditionsController = TextEditingController(text: 'Mild Asthma');
   final _medicationsController = TextEditingController(text: 'Vitamin D3, Omega-3');
   final _physicianController = TextEditingController(text: 'Dr. Sarah Jenkins');
+  String _doctorSpecialty = 'Internal Medicine';
+  String _doctorPhone = '+1 (555) 234-5678';
+  String _doctorClinic = 'MedReady Health Clinic, Suite 204';
+
+  void _editDoctorContact() {
+    final specialtyController = TextEditingController(text: _doctorSpecialty);
+    final phoneController = TextEditingController(text: _doctorPhone);
+    final clinicController = TextEditingController(text: _doctorClinic);
+    final formKey = GlobalKey<FormState>();
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Doctor Contact Information'),
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: specialtyController,
+                decoration: const InputDecoration(
+                  labelText: 'Specialty',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: phoneController,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(
+                  labelText: 'Phone Number',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: clinicController,
+                decoration: const InputDecoration(
+                  labelText: 'Clinic / Hospital',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (formKey.currentState?.validate() ?? false) {
+                setState(() {
+                  _doctorSpecialty = specialtyController.text.trim();
+                  _doctorPhone = phoneController.text.trim();
+                  _doctorClinic = clinicController.text.trim();
+                });
+                Navigator.of(dialogContext).pop();
+              }
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    ).then((_) {
+      specialtyController.dispose();
+      phoneController.dispose();
+      clinicController.dispose();
+    });
+  }
 
   final List<_MedicalHistoryEntry> _history = [
     _MedicalHistoryEntry(
@@ -400,6 +475,57 @@ class _MedicalInfoScreenState extends State<MedicalInfoScreen> {
               controller: _physicianController,
               isEditing: _isEditing,
               iconColor: colors.primary,
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(Icons.contact_phone_outlined, color: colors.primary, size: 20),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Doctor Contact Information',
+                              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                          ],
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.edit_outlined, size: 20),
+                              tooltip: 'Edit Doctor Contact',
+                              onPressed: _editDoctorContact,
+                            ),
+                            IconButton(
+                              icon: Icon(Icons.call_outlined, color: colors.primary, size: 20),
+                              tooltip: 'Call Doctor',
+                              onPressed: () {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text('Calling ${_physicianController.text} ($_doctorPhone)...')),
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    _InfoRow(label: 'Specialty', value: _doctorSpecialty),
+                    const SizedBox(height: 6),
+                    _InfoRow(label: 'Phone', value: _doctorPhone),
+                    const SizedBox(height: 6),
+                    _InfoRow(label: 'Clinic', value: _doctorClinic),
+                  ],
+                ),
+              ),
             ),
             const SizedBox(height: 20),
             Row(
