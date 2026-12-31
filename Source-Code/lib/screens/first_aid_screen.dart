@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'emergency_action_screen.dart';
+
 class _FirstAidGuide {
   const _FirstAidGuide({
     required this.title,
@@ -116,22 +118,29 @@ class _FirstAidScreenState extends State<FirstAidScreen> {
           const SizedBox(height: 16),
           Card(
             color: colors.errorContainer,
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                children: [
-                  Icon(Icons.emergency_outlined, color: colors.onErrorContainer),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'In a life-threatening emergency, call your local emergency number immediately.',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.onErrorContainer,
-                        fontWeight: FontWeight.w600,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const EmergencyActionScreen()),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  children: [
+                    Icon(Icons.emergency_outlined, color: colors.onErrorContainer),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'In a life-threatening emergency, tap here for the Emergency Action Guide.',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onErrorContainer,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                    Icon(Icons.arrow_forward_ios_rounded, size: 16, color: colors.onErrorContainer),
+                  ],
+                ),
               ),
             ),
           ),
