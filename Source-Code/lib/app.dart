@@ -4,6 +4,7 @@ import 'screens/calculator_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
+import 'screens/login_screen.dart';
 import 'screens/register_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'theme/app_theme.dart';
@@ -18,7 +19,8 @@ class RainWaterApp extends StatefulWidget {
 class _RainWaterAppState extends State<RainWaterApp> {
   final ThemeMode _themeMode = ThemeMode.system;
   bool _showWelcome = true;
-  bool _isRegistered = false;
+  bool _isAuthenticated = false;
+  bool _showRegister = false;
   int _selectedIndex = 0;
 
   @override
@@ -40,11 +42,17 @@ class _RainWaterAppState extends State<RainWaterApp> {
           ? WelcomeScreen(
               onGetStarted: () => setState(() => _showWelcome = false),
             )
-          : !_isRegistered
-              ? RegisterScreen(
-                  onRegistered: () => setState(() => _isRegistered = true),
-                  onSkip: () => setState(() => _isRegistered = true),
-                )
+          : !_isAuthenticated
+              ? (_showRegister
+                  ? RegisterScreen(
+                      onRegistered: () => setState(() => _isAuthenticated = true),
+                      onSkip: () => setState(() => _isAuthenticated = true),
+                    )
+                  : LoginScreen(
+                      onLoginSuccess: () => setState(() => _isAuthenticated = true),
+                      onCreateAccount: () => setState(() => _showRegister = true),
+                      onSkip: () => setState(() => _isAuthenticated = true),
+                    ))
               : Scaffold(
         body: IndexedStack(index: _selectedIndex, children: destinations),
         bottomNavigationBar: NavigationBar(
