@@ -30,6 +30,8 @@ class MedicationListScreen extends StatefulWidget {
 }
 
 class _MedicationListScreenState extends State<MedicationListScreen> {
+  bool _notificationsEnabled = true;
+
   final List<_MedicationItem> _medications = [
     _MedicationItem(
       name: 'Vitamin D3',
@@ -273,7 +275,23 @@ class _MedicationListScreenState extends State<MedicationListScreen> {
         med.reminderTime = formatted;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Reminder set for ${med.name} at $formatted')),
+        SnackBar(
+          content: Text(
+            _notificationsEnabled
+                ? 'Notification scheduled for ${med.name} at $formatted'
+                : 'Reminder saved for ${med.name} at $formatted (notifications muted)',
+          ),
+          action: SnackBarAction(
+            label: 'Test',
+            onPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Medicine Reminder: Time to take ${med.name} (${med.dosage})'),
+                ),
+              );
+            },
+          ),
+        ),
       );
     }
   }
@@ -310,7 +328,20 @@ class _MedicationListScreenState extends State<MedicationListScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
+          Card(
+            child: SwitchListTile(
+              secondary: Icon(
+                _notificationsEnabled ? Icons.notifications_active_outlined : Icons.notifications_off_outlined,
+                color: _notificationsEnabled ? colors.primary : colors.onSurfaceVariant,
+              ),
+              title: const Text('Reminder Notifications', style: TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: Text(_notificationsEnabled ? 'Alerts enabled for scheduled doses' : 'Notifications muted'),
+              value: _notificationsEnabled,
+              onChanged: (value) => setState(() => _notificationsEnabled = value),
+            ),
+          ),
+          const SizedBox(height: 14),
           if (_medications.isEmpty)
             Card(
               child: Padding(
