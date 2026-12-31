@@ -5,12 +5,14 @@ class _MedicationItem {
     required this.name,
     required this.dosage,
     required this.schedule,
+    this.notes = '',
     this.takenToday = false,
   });
 
   final String name;
-  final String dosage;
-  final String schedule;
+  String dosage;
+  String schedule;
+  String notes;
   bool takenToday;
 }
 
@@ -45,26 +47,132 @@ class _MedicationListScreenState extends State<MedicationListScreen> {
     final nameController = TextEditingController();
     final dosageController = TextEditingController();
     final scheduleController = TextEditingController();
+    final notesController = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+    String selectedUnit = 'mg';
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Add Medication'),
+          content: Form(
+            key: formKey,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextFormField(
+                    controller: nameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Medication Name',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        flex: 2,
+                        child: TextFormField(
+                          controller: dosageController,
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(
+                            labelText: 'Dosage',
+                            border: OutlineInputBorder(),
+                          ),
+                          validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: DropdownButtonFormField<String>(
+                          value: selectedUnit,
+                          decoration: const InputDecoration(
+                            labelText: 'Unit',
+                            border: OutlineInputBorder(),
+                          ),
+                          items: const ['mg', 'IU', 'ml', 'mcg', 'tablet']
+                              .map((u) => DropdownMenuItem(value: u, child: Text(u)))
+                              .toList(),
+                          onChanged: (v) {
+                            if (v != null) setDialogState(() => selectedUnit = v);
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: scheduleController,
+                    decoration: const InputDecoration(
+                      labelText: 'Schedule (e.g. Daily • 8:00 AM)',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: notesController,
+                    decoration: const InputDecoration(
+                      labelText: 'Dosage Instructions (optional)',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (formKey.currentState?.validate() ?? false) {
+                  setState(() {
+                    _medications.add(
+                      _MedicationItem(
+                        name: nameController.text.trim(),
+                        dosage: '${dosageController.text.trim()} $selectedUnit',
+                        schedule: scheduleController.text.trim(),
+                        notes: notesController.text.trim(),
+                      ),
+                    );
+                  });
+                  Navigator.of(dialogContext).pop();
+                }
+              },
+              child: const Text('Add'),
+            ),
+          ],
+        ),
+      ),
+    ).then((_) {
+      nameController.dispose();
+      dosageController.dispose();
+      scheduleController.dispose();
+      notesController.dispose();
+    });
+  }
+
+  void _showEditDosageDialog(_MedicationItem med) {
+    final dosageController = TextEditingController(text: med.dosage);
+    final scheduleController = TextEditingController(text: med.schedule);
+    final notesController = TextEditingController(text: med.notes);
     final formKey = GlobalKey<FormState>();
 
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Add Medication'),
+        title: Text('Dosage • ${med.name}'),
         content: Form(
           key: formKey,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextFormField(
-                controller: nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Medication Name',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
-              ),
-              const SizedBox(height: 12),
               TextFormField(
                 controller: dosageController,
                 decoration: const InputDecoration(
@@ -77,10 +185,18 @@ class _MedicationListScreenState extends State<MedicationListScreen> {
               TextFormField(
                 controller: scheduleController,
                 decoration: const InputDecoration(
-                  labelText: 'Schedule (e.g. Daily • 8:00 AM)',
+                  labelText: 'Schedule',
                   border: OutlineInputBorder(),
                 ),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: notesController,
+                decoration: const InputDecoration(
+                  labelText: 'Dosage Instructions',
+                  border: OutlineInputBorder(),
+                ),
               ),
             ],
           ),
@@ -94,25 +210,21 @@ class _MedicationListScreenState extends State<MedicationListScreen> {
             onPressed: () {
               if (formKey.currentState?.validate() ?? false) {
                 setState(() {
-                  _medications.add(
-                    _MedicationItem(
-                      name: nameController.text.trim(),
-                      dosage: dosageController.text.trim(),
-                      schedule: scheduleController.text.trim(),
-                    ),
-                  );
+                  med.dosage = dosageController.text.trim();
+                  med.schedule = scheduleController.text.trim();
+                  med.notes = notesController.text.trim();
                 });
                 Navigator.of(dialogContext).pop();
               }
             },
-            child: const Text('Add'),
+            child: const Text('Save'),
           ),
         ],
       ),
     ).then((_) {
-      nameController.dispose();
       dosageController.dispose();
       scheduleController.dispose();
+      notesController.dispose();
     });
   }
 
@@ -183,11 +295,23 @@ class _MedicationListScreenState extends State<MedicationListScreen> {
                         decoration: med.takenToday ? TextDecoration.lineThrough : null,
                       ),
                     ),
-                    subtitle: Text(med.schedule),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      tooltip: 'Remove',
-                      onPressed: () => setState(() => _medications.removeAt(index)),
+                    subtitle: Text(
+                      med.notes.isNotEmpty ? '${med.schedule}\n${med.notes}' : med.schedule,
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.edit_outlined),
+                          tooltip: 'Edit Dosage',
+                          onPressed: () => _showEditDosageDialog(med),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.delete_outline),
+                          tooltip: 'Remove',
+                          onPressed: () => setState(() => _medications.removeAt(index)),
+                        ),
+                      ],
                     ),
                   ),
                 ),
