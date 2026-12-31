@@ -691,36 +691,10 @@ class _MedicalFieldCard extends StatelessWidget {
   final bool isEditing;
   final Color iconColor;
 
-  Map<String, String> _bloodGroupInfo(String bloodType) {
-    final normalized = bloodType.trim().toUpperCase();
-    const compatibility = <String, Map<String, String>>{
-      'O-': {'donate': 'All blood types', 'receive': 'O-'},
-      'O+': {'donate': 'O+, A+, B+, AB+', 'receive': 'O+, O-'},
-      'A-': {'donate': 'A-, A+, AB-, AB+', 'receive': 'A-, O-'},
-      'A+': {'donate': 'A+, AB+', 'receive': 'A+, A-, O+, O-'},
-      'B-': {'donate': 'B-, B+, AB-, AB+', 'receive': 'B-, O-'},
-      'B+': {'donate': 'B+, AB+', 'receive': 'B+, B-, O+, O-'},
-      'AB-': {'donate': 'AB-, AB+', 'receive': 'AB-, A-, B-, O-'},
-      'AB+': {'donate': 'AB+', 'receive': 'All blood types'},
-    };
-    final info = compatibility[normalized];
-    final rh = normalized.endsWith('+')
-        ? 'Positive (+)'
-        : normalized.endsWith('-')
-            ? 'Negative (-)'
-            : 'Unknown';
-    return {
-      'rh': rh,
-      'donate': info?['donate'] ?? 'Consult physician',
-      'receive': info?['receive'] ?? 'Consult physician',
-    };
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final bloodInfo = _bloodGroupInfo(_bloodTypeController.text);
 
     return Card(
       child: Padding(
