@@ -153,7 +153,63 @@ class FirstAidScreen extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(height: 20),
+          Text(
+            'Emergency Preparedness Guidelines',
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 10),
+          const _PreparednessTile(
+            icon: Icons.medical_services_outlined,
+            title: 'Keep a 72-Hour Emergency Kit',
+            subtitle: 'Pack water, non-perishable food, flashlight, spare batteries, and a first-aid kit.',
+          ),
+          const SizedBox(height: 8),
+          const _PreparednessTile(
+            icon: Icons.medication_outlined,
+            title: 'Backup Medications & Records',
+            subtitle: 'Maintain a 7-day supply of essential prescriptions and copies of medical/ID documents.',
+          ),
+          const SizedBox(height: 8),
+          const _PreparednessTile(
+            icon: Icons.contact_phone_outlined,
+            title: 'Written Emergency Contacts',
+            subtitle: 'Keep a physical list of family, primary physician, and local emergency numbers.',
+          ),
+          const SizedBox(height: 8),
+          const _PreparednessTile(
+            icon: Icons.home_outlined,
+            title: 'Know Home Safety Locations',
+            subtitle: 'Ensure everyone knows where fire extinguishers, exits, and utility shut-offs are.',
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _PreparednessTile extends StatelessWidget {
+  const _PreparednessTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: colors.secondaryContainer,
+          child: Icon(icon, color: colors.onSecondaryContainer),
+        ),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+        subtitle: Text(subtitle),
       ),
     );
   }
